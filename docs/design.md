@@ -28,7 +28,7 @@ bot Telegram, dan dashboard cuma client.
 ## Model data
 
 Double-entry: tiap transaksi punya minimal 2 posting yang totalnya 0
-(dijaga trigger di database). Skema lengkap: `internal/db/migrations/`.
+(dijaga trigger di database). Skema lengkap: `internal/adapter/repository/postgres/migrations/`.
 
 | Kejadian | Posting |
 |---|---|
