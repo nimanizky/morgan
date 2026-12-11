@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package morgan.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/nimanizky/morgan/gen/morgan/v1;morganv1";
+
+// MorganService mirrors the MCP tools. Amounts are whole rupiah; negative
+// balances mean money owed.
+service MorganService {
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetBalances(GetBalancesRequest) returns (GetBalancesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListTransactions(ListTransactionsRequest) returns (ListTransactionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetCreditCardStatus(GetCreditCardStatusRequest) returns (GetCreditCardStatusResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Writes are preview then confirm: nothing is recorded by the preview.
+  rpc PreviewTransaction(PreviewTransactionRequest) returns (PreviewTransactionResponse);
+  rpc ConfirmTransaction(ConfirmTransactionRequest) returns (ConfirmTransactionResponse);
+  rpc RecordBalanceCheck(RecordBalanceCheckRequest) returns (RecordBalanceCheckResponse);
+  rpc SetCreditCard(SetCreditCardRequest) returns (SetCreditCardResponse);
+}
+
+message Account {
+  string code = 1;
+  string name = 2;
+  string kind = 3;
+  string institution = 4;
+  string currency = 5;
+}
+
+message Posting {
+  string account = 1;
+  int64 amount = 2;
+  string memo = 3;
+}
+
+message Transaction {
+  int64 id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string description = 3;
+  string merchant = 4;
+  string category = 5;
+  string kind = 6;
+  string source = 7;
+  string status = 8;
+  string external_ref = 9;
+  repeated Posting postings = 10;
+}
+
+message Balance {
+  Account account = 1;
+  int64 computed = 2;
+  string status = 3; // ok, diff, stale or unchecked
+  google.protobuf.Timestamp last_check_at = 4;
+  optional int64 last_check_balance = 5;
+  optional int64 diff = 6;
+}
+
+message CreditCardStatus {
+  Account account = 1;
+  int64 outstanding = 2;
+  optional int64 credit_limit = 3;
+  int64 current_cycle_spend = 4;
+  google.protobuf.Timestamp statement_date = 5;
+  google.protobuf.Timestamp due_date = 6;
+  int64 amount_due = 7;
+  string amount_due_source = 8;
+  int64 paid_since_statement = 9;
+  int64 remaining_due = 10;
+  int32 days_until_due = 11;
+}
+
+message ListAccountsRequest {}
+message ListAccountsResponse {
+  repeated Account accounts = 1;
+}
+
+message GetBalancesRequest {}
+message GetBalancesResponse {
+  repeated Balance balances = 1;
+}
+
+message ListTransactionsRequest {
+  string account = 1;
+  string from = 2; // YYYY-MM-DD, inclusive
+  string to = 3;   // YYYY-MM-DD, inclusive
+  string search = 4;
+  int32 limit = 5; // default 50, max 500
+}
+message ListTransactionsResponse {
+  repeated Transaction transactions = 1;
+}
+
+message GetCreditCardStatusRequest {}
+message GetCreditCardStatusResponse {
+  repeated CreditCardStatus cards = 1;
+}
+
+message PreviewTransactionRequest {
+  string kind = 1; // expense, income, transfer, cc_payment or opening
+  string account = 2;
+  string to_account = 3;
+  int64 amount = 4;
+  string category = 5;
+  string merchant = 6;
+  string description = 7;
+  string date = 8; // YYYY-MM-DD[ HH:MM], default now
+  string idempotency_key = 9;
+}
+message PreviewTransactionResponse {
+  string token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  repeated Posting postings = 3;
+  string summary = 4;
+}
+
+message ConfirmTransactionRequest {
+  string token = 1;
+}
+message ConfirmTransactionResponse {
+  int64 transaction_id = 1;
+  bool created = 2;
+}
+
+message RecordBalanceCheckRequest {
+  string account = 1;
+  int64 balance = 2;
+  string as_of = 3;  // YYYY-MM-DD[ HH:MM], default now
+  string source = 4; // manual, screenshot, statement or email
+}
+message RecordBalanceCheckResponse {
+  int64 id = 1;
+}
+
+message SetCreditCardRequest {
+  string account = 1;
+  int32 statement_day = 2;
+  int32 due_offset_days = 3;
+  optional int64 credit_limit = 4;
+}
+message SetCreditCardResponse {}
