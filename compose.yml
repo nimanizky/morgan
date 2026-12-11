@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: morgan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: morgan
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U morgan -d morgan"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    profiles: ["app"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MORGAN_DATABASE_URL: postgres://morgan:${POSTGRES_PASSWORD}@db:5432/morgan?sslmode=disable
+      MORGAN_HTTP_ADDR: 0.0.0.0:8080
+      MORGAN_OWNER_NAME: ${MORGAN_OWNER_NAME:-}
+      MORGAN_MCP_TOKEN: ${MORGAN_MCP_TOKEN:?set MORGAN_MCP_TOKEN in .env}
+      MORGAN_GMAIL_CREDENTIALS: /secrets/gmail-client.json
+      MORGAN_GMAIL_TOKEN: /secrets/gmail-token.json
+    # Your own uid, so the 0600 token file is readable.
+    user: "${MORGAN_UID:-501}"
+    volumes:
+      - ./secrets:/secrets:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  pgdata:

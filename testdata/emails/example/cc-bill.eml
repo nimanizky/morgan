@@ -1,0 +1,11 @@
+From: Example Bank <notifikasi@example-bank.test>
+To: finance@example.test
+Subject: Tagihan Kartu Kredit
+Date: Thu, 26 Nov 2026 07:00:00 +0700
+Message-ID: <bill-1@example-bank.test>
+Content-Type: text/plain; charset=utf-8
+
+Tanggal Tagihan: 25/11/2026
+Jatuh Tempo: 15/12/2026
+Total Tagihan: Rp 1.250.000
+Pembayaran Minimum: Rp 125.000

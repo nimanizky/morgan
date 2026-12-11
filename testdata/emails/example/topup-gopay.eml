@@ -1,0 +1,10 @@
+From: Example Bank <notifikasi@example-bank.test>
+To: finance@example.test
+Subject: Transfer Berhasil
+Date: Wed, 09 Dec 2026 08:00:00 +0700
+Message-ID: <tf-1@example-bank.test>
+Content-Type: text/plain; charset=utf-8
+
+Tujuan: GoPay
+Nominal: Rp 500.000
+Tanggal: 09/12/2026 08:00

@@ -1,0 +1,11 @@
+From: Example Bank <notifikasi@example-bank.test>
+To: finance@example.test
+Subject: Transaksi Kartu Kredit
+Date: Wed, 09 Dec 2026 12:15:00 +0700
+Message-ID: <cc-1@example-bank.test>
+Content-Type: text/plain; charset=utf-8
+
+Merchant: SHOPEE.CO.ID
+Nominal: Rp 50.000
+Tanggal: 09/12/2026 12:14
+No. Referensi: REF001

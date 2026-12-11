@@ -1,0 +1,7 @@
+.env
+/secrets/
+/bin/
+/inbox/
+*.eml
+!testdata/**/*.eml
+*.pdf

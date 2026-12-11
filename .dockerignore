@@ -1,0 +1,5 @@
+.git
+.env
+secrets
+inbox
+testdata
